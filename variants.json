@@ -1,0 +1,97 @@
+[
+ {
+  "name": "full",
+  "args": "-EncodedCommand JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "enc",
+  "args": "-enc JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "e",
+  "args": "-e JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "en",
+  "args": "-en JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "ec",
+  "args": "-ec JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "enco",
+  "args": "-enco JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "encoded",
+  "args": "-encoded JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "mixed case",
+  "args": "-eNc JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "upper",
+  "args": "-ENC JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "slash",
+  "args": "/enc JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "en dash",
+  "args": "\u2013enc JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "em dash",
+  "args": "\u2014enc JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "bar",
+  "args": "\u2015enc JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "quoted switch",
+  "args": "\"-enc\" JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "quoted payload",
+  "args": "-enc \"JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==\"",
+  "renamed": false
+ },
+ {
+  "name": "double space",
+  "args": "-enc  JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "extra flags",
+  "args": "-nop -w hidden -enc JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "remotesigned",
+  "args": "-ExecutionPolicy remotesigned -enc JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": false
+ },
+ {
+  "name": "renamed exe",
+  "args": "-enc JABhAD0AJwByAHUAbABlAHQAZQBzAHQALQBvAGsAJwA7AFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJABhAA==",
+  "renamed": true
+ }
+]

@@ -12,3 +12,10 @@
 
 pkg/
 src/
+
+.venv/
+Zircolite/
+sigma/
+__pycache__/
+.pytest_cache/
+normal.jsonl

@@ -1,0 +1,41 @@
+title: Suspicious Execution of Powershell with Base64 (modified)
+id: 373b8b1b-65cc-58f7-857a-bb7b124da985
+status: experimental
+description: Commandline to launch powershell with a base64 payload
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1059.001/T1059.001.md#atomic-test-20---powershell-invoke-known-malicious-cmdlets
+- https://unit42.paloaltonetworks.com/unit42-pulling-back-the-curtains-on-encodedcommand-powershell-attacks/
+- https://mikefrobbins.com/2017/06/15/simple-obfuscation-with-powershell-using-base64-encoding/
+author: frack113
+date: 2022-01-02
+modified: 2023-01-05
+tags:
+- attack.execution
+- attack.t1059.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|re|i: \s"?[-/–—―](ec|e(n(c(o(d(e(d(c(o(m(m(a(nd?)?)?)?)?)?)?)?)?)?)?)?)?)"?\s
+  filter_encoding:
+    CommandLine|contains: ' -Encoding '
+  filter_azure:
+    ParentImage|contains:
+    - C:\Packages\Plugins\Microsoft.GuestConfiguration.ConfigurationforWindows\
+    - \gc_worker.exe
+  condition: all of selection* and not 1 of filter_*
+  selection_img:
+  - Image|endswith:
+    - \powershell.exe
+    - \pwsh.exe
+  - OriginalFileName:
+    - PowerShell.EXE
+    - pwsh.dll
+falsepositives:
+- Unknown
+level: medium
+regression_tests_path: regression_data/rules/windows/process_creation/proc_creation_win_powershell_encode/info.yml
+related:
+- id: fb843269-508c-4b76-8b8d-88679db22ce7
+  type: derived
