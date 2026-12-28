@@ -6,10 +6,10 @@
 
 SOC and blue-team detection pipelines rely on Sigma rules to catch obfuscated PowerShell `-EncodedCommand` executions. In real environments, PowerShell accepts abbreviated switches (`-e`, `-ec`, `-enco`), slash or Unicode dash prefixes (`/enc`, en/em/horizontal-bar dashes), quoted arguments, extra flags, and renamed executables — causing legitimate alerts to be silently missed.
 
-**DetectionBlind** gives detection engineers a repeatable workflow to audit and harden those rules:
-1. **Audit against realistic command variants**: Tests detection rules against **19 PowerShell `-EncodedCommand` invocation patterns** and **16 benign admin commands** ([variants.py](variants.py)).
-2. **Local SIEM-style validation**: Runs Sysmon Event ID 1 logs through [Zircolite](https://github.com/wagga40/Zircolite) to measure missed detections and false positives before deploying rules to production.
-3. **Hardened rule patches**: Generates improved Sigma rules in `rules/fixed/` ([make_fixed.py](make_fixed.py)) that catch all 19 tested patterns with zero false positives on the benign baseline.
+**DetectionBlind** gives detection engineers a repeatable workflow to audit, harden, and layer beyond static rules:
+1. **Layer 1 — Sigma Rules (Zircolite)**: Evaluates upstream [SigmaHQ](https://github.com/SigmaHQ/sigma) rules and hardened rules in `rules/fixed/` against **19 PowerShell `-EncodedCommand` invocation patterns** and **16 benign admin commands** ([variants.py](variants.py)).
+2. **Layer 2 — Canonical CLI Normalizer & Base64 Decoder** ([detector.py](detector.py)): Strips quotes, normalizes Unicode dashes and `/` prefixes, resolves any valid PowerShell `-EncodedCommand` abbreviation, decodes UTF-16LE Base64 payloads, and flags `Image != OriginalFileName` binary renames.
+3. **Layer 3 — Heuristic / Entropy Anomaly Scorer** ([detector.py](detector.py)): Scores unseen obfuscation signals (Shannon entropy, long Base64 tokens, Unicode dashes, renamed binaries, `-nop -w hidden` combos) so novel variants don't slip through even when static rules miss.
 4. **Windows VM verification**: Includes [verify.ps1](verify.ps1) and [collect.ps1](collect.ps1) to confirm which command patterns actually execute on Windows and benchmark against real Sysmon telemetry.
 
 ---
@@ -28,7 +28,8 @@ SOC and blue-team detection pipelines rely on Sigma rules to catch obfuscated Po
 
 | Path | Purpose |
 |---|---|
-| `ruletest.py` | CLI runner that evaluates Sigma rules against synthetic or Sysmon events using Zircolite |
+| `ruletest.py` | CLI runner that evaluates Sigma rules (and optional `--hybrid` layers) via Zircolite |
+| `detector.py` | Layer 2 CLI normalizer/UTF-16LE decoder + Layer 3 heuristic/entropy anomaly scorer |
 | `variants.py` / `variants.json` | 19 PowerShell `-EncodedCommand` test cases + 16 benign baseline commands |
 | `make_fixed.py` | Builds the hardened Sigma rules under `rules/fixed/` from upstream SigmaHQ rules |
 | `rules/fixed/*.yml` | Hardened Sigma rules closing the tested detection gaps |
@@ -45,11 +46,11 @@ sudo pacman -S --needed git python
 bash setup.sh
 ```
 
-Compare upstream SigmaHQ rules against `rules/fixed/`:
+Compare upstream SigmaHQ rules against `rules/fixed/` and the `--hybrid` layered detector:
 
 ```bash
 R=sigma/rules/windows/process_creation/proc_creation_win_powershell
-.venv/bin/python ruletest.py \
+.venv/bin/python ruletest.py --hybrid \
   ${R}_base64_encoded_cmd.yml \
   ${R}_base64_encoded_cmd_patterns.yml \
   ${R}_encode.yml \

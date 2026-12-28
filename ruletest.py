@@ -1,6 +1,7 @@
 """Test Sigma rules against PowerShell encoded-command variants, using Zircolite."""
 import argparse, json, os, subprocess, sys, tempfile
 from pathlib import Path
+from detector import analyze_event
 from variants import NORMAL, variants
 
 HERE = Path(__file__).resolve().parent
@@ -30,6 +31,7 @@ def main():
     p.add_argument("--verified", help="verified.json from verify.ps1: count only variants that ran")
     p.add_argument("--normal", help="JSON-lines file of real, benign Sysmon events")
     p.add_argument("--export", action="store_true", help="write variants.json for verify.ps1")
+    p.add_argument("--hybrid", action="store_true", help="also evaluate CLI normalizer + anomaly layers")
     a = p.parse_args()
     attacks = variants()
     if a.export:
@@ -58,6 +60,18 @@ def main():
         print(f"\n{rule}\n  missed {len(missed)}/{len(attacks)}, false alarms {false}/{len(normal)}")
         if missed:
             print("  " + ", ".join(missed))
+        if a.hybrid:
+            attack_res = [analyze_event(e, hits) for e in events]
+            normal_res = [analyze_event(e, hits) for e in normal]
+            hybrid_missed = [r.case for r in attack_res if not r.detected]
+            hybrid_false = sum(r.detected for r in normal_res)
+            norm_caught = sum(1 for r in attack_res if not r.sigma_hit and r.normalizer_hit)
+            anom_caught = sum(1 for r in attack_res if not r.sigma_hit and r.anomaly_hit)
+            print(
+                f"  [hybrid] missed {len(hybrid_missed)}/{len(attacks)}, "
+                f"false alarms {hybrid_false}/{len(normal)} "
+                f"(+{norm_caught} via normalizer, +{anom_caught} via anomaly)"
+            )
 
 if __name__ == "__main__":
     main()
