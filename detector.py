@@ -69,10 +69,16 @@ def is_encoded_command_switch(token: str) -> bool:
     return flag == "ec" or ENCODED_SWITCH_FULL.startswith(flag)
 
 
+def looks_like_base64(token: str) -> bool:
+    """Return True if token matches Base64 charset and is not a plain alphabetic identifier."""
+    cleaned = token.strip().strip("\"'")
+    return bool(B64_TOKEN_RE.match(cleaned)) and not cleaned.isalpha()
+
+
 def decode_utf16le_b64(token: str) -> str | None:
     """Decode a Base64 UTF-16LE token if it yields readable text."""
     cleaned = token.strip().strip("\"'")
-    if len(cleaned) < 8 or not B64_TOKEN_RE.match(cleaned):
+    if len(cleaned) < 8 or not looks_like_base64(cleaned):
         return None
     padded = cleaned + "=" * (-len(cleaned) % 4)
     try:
@@ -126,7 +132,7 @@ def analyze_event(event: dict, sigma_hits: set[str] | None = None) -> DetectionR
     has_b64_token = False
     for tok in tokens:
         cleaned = tok.strip().strip("\"'")
-        if B64_TOKEN_RE.match(cleaned):
+        if looks_like_base64(cleaned):
             has_b64_token = True
             decoded = decode_utf16le_b64(cleaned)
             if decoded is not None:
@@ -151,7 +157,7 @@ def analyze_event(event: dict, sigma_hits: set[str] | None = None) -> DetectionR
     if any(ch in args_text for ch in ("\u2010", "\u2011", "\u2012", "\u2013", "\u2014", "\u2015", "\u2212")):
         score += 25
         reasons.append("unicode_dash")
-    if any(len(tok.strip().strip("\"'")) >= 24 and B64_TOKEN_RE.match(tok.strip().strip("\"'")) for tok in tokens):
+    if any(len(tok.strip().strip("\"'")) >= 24 and looks_like_base64(tok) for tok in tokens):
         score += 30
         reasons.append("long_b64_token")
     if len(args_text) >= 24 and shannon_entropy(args_text) >= 4.5:

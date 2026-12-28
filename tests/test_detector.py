@@ -54,6 +54,29 @@ class TestDetectorLayers(unittest.TestCase):
         self.assertTrue(res.anomaly_hit)
         self.assertGreaterEqual(res.anomaly_score, 45)
 
+    def test_camelcase_windows_identifiers_do_not_trigger_base64_false_positives(self):
+        for img, orig, cmd in (
+            (
+                r"C:\Windows\system32\svchost.exe",
+                "svchost.exe",
+                r"C:\Windows\system32\svchost.exe -k LocalServiceNetworkRestricted -p -s WinHttpAutoProxySvc",
+            ),
+            (
+                r"C:\Windows\System32\wbem\WMIC.exe",
+                "wmic.exe",
+                r'"C:\Windows\System32\wbem\WMIC.exe" /namespace:"\\root\subscription" PATH CommandLineEventConsumer WHERE Name="Bot" DELETE',
+            ),
+        ):
+            ev = {
+                "case": "fp-check",
+                "EventID": 1,
+                "Image": img,
+                "OriginalFileName": orig,
+                "CommandLine": cmd,
+            }
+            res = detector.analyze_event(ev, sigma_hits=set())
+            self.assertFalse(res.detected, f"False positive on {cmd}: {res}")
+
 
 if __name__ == "__main__":
     unittest.main()

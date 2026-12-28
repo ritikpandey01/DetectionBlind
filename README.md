@@ -46,7 +46,16 @@ Evaluated against **19 `-EncodedCommand` evasion variants** and **16 benign Powe
 - **`base64_encoded_cmd_patterns.yml` (7/19 missed)**: `ec` (`-ec`), `slash`, `en dash`, `em dash`, `bar`, `quoted switch`, `quoted payload`.
 - **`encode.yml` (6/19 missed)**: `slash`, `en dash`, `em dash`, `bar`, `quoted switch`, `renamed exe` (`notes.exe` with `OriginalFileName: PowerShell.EXE`).
 
-> **Important:** These numbers are from synthetic Sysmon Event ID 1 JSON events. Variants have not yet been verified on a live Windows host with `verify.ps1` (see [Limitations & Where Results Can Mislead](#limitations--where-results-can-mislead)).
+### Real `.evtx` Dataset Validation (`EVTX-ATTACK-SAMPLES`)
+
+Evaluated with [benchmark.py](benchmark.py) across **278 real `.evtx` captures** (**37,364 total records**, **1,533 process-creation events**):
+
+- **Upstream SigmaHQ (union of 3 rules)**: `1` PowerShell `-EncodedCommand` hit
+- **Hardened `rules/fixed/` (union of 3 rules)**: `1` hit (`0` false positives across 1,532 other process events)
+- **Layer 2 Normalizer/Decoder**: `1` hit (`0` false positives across 1,532 other process events)
+- **Layer 3 Anomaly Scorer**: `0` false positives across all 1,532 non-encoded process events (after filtering plain alphabetic CamelCase Windows identifiers in `looks_like_base64()`)
+
+> **Important:** The 19 synthetic variants have not yet been verified on a live Windows host with `verify.ps1` (see [Limitations & Where Results Can Mislead](#limitations--where-results-can-mislead)).
 
 ---
 
@@ -64,7 +73,8 @@ Evaluated against **19 `-EncodedCommand` evasion variants** and **16 benign Powe
 
 | Path | Purpose |
 |---|---|
-| `ruletest.py` | Main CLI runner for Sigma evaluation, `--hybrid` layered scoring, `--verified`, `--normal`, and `--export` |
+| `ruletest.py` | CLI runner for Sigma evaluation, `--hybrid` layered scoring, `--verified`, `--normal`, and `--export` |
+| `benchmark.py` | Streams real `.evtx` captures via `evtx` (`PyEvtxParser`) and benchmarks Sigma + Layers 2 & 3 |
 | `detector.py` | Layer 2 CLI normalizer/UTF-16LE Base64 decoder and Layer 3 heuristic/entropy anomaly scorer |
 | `variants.py` / `variants.json` | Single source of truth for the 19 `-EncodedCommand` variants and 16 benign admin commands |
 | `make_fixed.py` | Generates the hardened Sigma rules in `rules/fixed/` from upstream SigmaHQ rules |
@@ -101,6 +111,13 @@ R=sigma/rules/windows/process_creation/proc_creation_win_powershell
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v
+```
+
+### Run Real `.evtx` Benchmark (`EVTX-ATTACK-SAMPLES`)
+
+```bash
+git clone --depth 1 https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES.git datasets/EVTX-ATTACK-SAMPLES
+.venv/bin/python benchmark.py
 ```
 
 ---
